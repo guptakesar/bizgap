@@ -1,0 +1,1901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BizGap - AI-Powered Business Discovery</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Google Maps API - loaded dynamically -->
+    <script>
+        window.googleMapsLoaded = false;
+        window.googleMapsLoading = false;
+        window.googleMapsCallback = null;
+    </script>
+    
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'neon-blue': '#00D9FF',
+                        'neon-purple': '#B626FF',
+                        'neon-pink': '#FF006E',
+                        'dark-bg': '#0A0E27',
+                        'darker': '#050816',
+                        'text-dim': '#8B9BB4',
+                    },
+                    fontFamily: {
+                        'outfit': ['Outfit', 'sans-serif'],
+                        'space': ['Space Mono', 'monospace'],
+                    },
+                    animation: {
+                        'float-glow': 'float-glow 20s ease-in-out infinite',
+                        'slide-up': 'slideUp 0.8s ease-out',
+                        'spin': 'spin 1s linear infinite',
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { font-family: 'Outfit', sans-serif; }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 217, 255, 0.1);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #fff 0%, #00D9FF 50%, #B626FF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-gradient { background: linear-gradient(90deg, #00D9FF, #B626FF); }
+        
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+            animation: float-glow 20s ease-in-out infinite;
+        }
+        
+        @keyframes float-glow {
+            0%, 100% { transform: translate(0, 0); }
+            33% { transform: translate(50px, -30px); }
+            66% { transform: translate(-30px, 50px); }
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .card-hover-effect { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card-hover-effect:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 60px rgba(0, 217, 255, 0.3);
+        }
+        
+        .stats-card {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stats-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .stats-card:hover::before { left: 100%; }
+        
+        .hidden { display: none !important; }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-dark-bg text-gray-200 overflow-x-hidden">
+    
+    <!-- Animated Background -->
+    <div class="fixed inset-0 z-0 bg-gradient-to-b from-dark-bg to-darker">
+        <div class="glow-orb w-96 h-96 bg-neon-blue -top-24 -left-24"></div>
+        <div class="glow-orb w-[500px] h-[500px] bg-neon-purple -bottom-36 -right-36" style="animation-delay: 7s;"></div>
+        <div class="glow-orb w-72 h-72 bg-neon-pink top-1/2 left-1/2" style="animation-delay: 14s;"></div>
+    </div>
+    
+    <!-- Content -->
+    <div class="relative z-10">
+        
+        <!-- Navigation -->
+        <nav class="sticky top-0 z-50 glass-effect">
+            <div class="container mx-auto px-8 py-6">
+                <div class="flex justify-between items-center">
+                    <div class="text-3xl font-bold font-space gradient-text cursor-pointer" onclick="goToHome()">BizGap</div>
+                    <ul class="hidden md:flex gap-10 list-none">
+                        <li><a href="#" class="text-text-dim hover:text-white font-semibold transition-colors duration-300 relative group">
+                            Home
+                            <span class="absolute bottom-0 left-0 w-0 h-0.5 nav-gradient group-hover:w-full transition-all duration-300"></span>
+                        </a></li>
+                        <li><a href="#" class="text-text-dim hover:text-white font-semibold transition-colors duration-300 relative group">
+                            Features
+                            <span class="absolute bottom-0 left-0 w-0 h-0.5 nav-gradient group-hover:w-full transition-all duration-300"></span>
+                        </a></li>
+                        <li><a href="#" class="text-text-dim hover:text-white font-semibold transition-colors duration-300 relative group">
+                            Pricing
+                            <span class="absolute bottom-0 left-0 w-0 h-0.5 nav-gradient group-hover:w-full transition-all duration-300"></span>
+                        </a></li>
+                        <li><a href="#" class="text-text-dim hover:text-white font-semibold transition-colors duration-300 relative group">
+                            Contact
+                            <span class="absolute bottom-0 left-0 w-0 h-0.5 nav-gradient group-hover:w-full transition-all duration-300"></span>
+                        </a></li>
+                    </ul>
+                    <button class="md:hidden text-white">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Hero Section -->
+        <section id="heroSection" class="min-h-screen flex items-center justify-center text-center px-4 py-20">
+            <div class="max-w-5xl mx-auto">
+                <h1 class="text-6xl md:text-7xl lg:text-8xl font-bold leading-tight mb-6 gradient-text animate-slide-up">
+                    Discover Hidden Business Opportunities
+                </h1>
+                <p class="text-xl md:text-2xl text-text-dim max-w-3xl mx-auto mb-12" style="animation: slideUp 0.8s ease-out 0.2s both;">
+                    AI-powered insights to find underserved markets, analyze demand, and launch smarter businesses
+                </p>
+                
+                <div class="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto" style="animation: slideUp 0.8s ease-out 0.4s both;">
+                    <!-- Business Idea Card -->
+                    <div class="glass-effect rounded-3xl p-8 cursor-pointer card-hover-effect group" onclick="selectPath('idea')">
+                        <div class="text-6xl mb-6 transition-transform group-hover:scale-110 duration-300">💡</div>
+                        <h3 class="text-2xl font-bold mb-4">I Have a Business Idea</h3>
+                        <p class="text-text-dim mb-6">Validate your concept with AI-powered market analysis</p>
+                        <div class="inline-flex items-center gap-2 text-neon-blue font-semibold">
+                            <span>Get Started</span>
+                            <svg class="w-5 h-5 transform group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <!-- Explore Card -->
+                    <div class="glass-effect rounded-3xl p-8 cursor-pointer card-hover-effect group" onclick="selectPath('explore')">
+                        <div class="text-6xl mb-6 transition-transform group-hover:scale-110 duration-300">🗺️</div>
+                        <h3 class="text-2xl font-bold mb-4">I Want to Explore</h3>
+                        <p class="text-text-dim mb-6">Discover opportunities in your area with intelligent mapping</p>
+                        <div class="inline-flex items-center gap-2 text-neon-purple font-semibold">
+                            <span>Explore Now</span>
+                            <svg class="w-5 h-5 transform group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Business Field Selection -->
+        <section id="fieldSelectionScreen" class="hidden min-h-screen py-20 px-4">
+            <div class="container mx-auto max-w-6xl">
+                <button onclick="goBack()" class="mb-8 inline-flex items-center gap-2 text-text-dim hover:text-white transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    Back
+                </button>
+                
+                <h2 class="text-5xl md:text-6xl font-bold mb-6 gradient-text">Select Your Business Field</h2>
+                <p class="text-xl text-text-dim mb-12 max-w-3xl">Choose the industry you're interested in</p>
+                
+                <div id="businessFieldGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+        </section>
+        
+        <!-- Subcategory Selection -->
+        <section id="subcategoryScreen" class="hidden min-h-screen py-20 px-4">
+            <div class="container mx-auto max-w-6xl">
+                <button onclick="goBackToFields()" class="mb-8 inline-flex items-center gap-2 text-text-dim hover:text-white transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    Back
+                </button>
+                
+                <h2 class="text-5xl md:text-6xl font-bold mb-6 gradient-text">
+                    What type of <br><span id="parentCategoryName">Food & Beverage</span>?
+                </h2>
+                <p class="text-xl text-text-dim mb-12 max-w-3xl">Select the specific category</p>
+                
+                <div id="subcategoryGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+        </section>
+        
+        <!-- Location Selection -->
+        <section id="locationScreen" class="hidden min-h-screen py-20 px-4">
+            <div class="container mx-auto max-w-4xl">
+                <button onclick="goBackFromLocation()" class="mb-8 inline-flex items-center gap-2 text-text-dim hover:text-white transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    Back
+                </button>
+                
+                <h2 class="text-5xl md:text-6xl font-bold mb-6 gradient-text text-center">Enter Your Target Location</h2>
+                <p class="text-xl text-text-dim mb-12 max-w-3xl mx-auto text-center">
+                    Tell us where you want to start or improve your business
+                </p>
+                
+                <div class="relative max-w-2xl mx-auto">
+                    <div class="relative flex items-center">
+                        <input 
+                            type="text" 
+                            id="locationInput"
+                            placeholder="Enter locality or area (e.g., Saheed Nagar, Bhubaneswar)"
+                            class="w-full px-6 py-4 pl-12 bg-white/5 border border-white/10 rounded-full text-white placeholder-text-dim focus:outline-none focus:border-neon-blue/50 transition-all duration-300"
+                            oninput="handleLocationInput(this)"
+                            onfocus="showLocationDropdown()"
+                            onblur="setTimeout(() => hideLocationDropdown(), 200)"
+                            autocomplete="off"
+                        />
+                        <svg class="absolute left-4 w-5 h-5 text-text-dim" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        <button 
+                            onclick="analyzeLocation()"
+                            class="ml-3 px-6 py-4 bg-gradient-to-r from-neon-blue to-neon-purple rounded-full font-bold hover:shadow-lg hover:shadow-neon-blue/30 transition-all duration-300 whitespace-nowrap"
+                        >
+                            Analyze
+                        </button>
+                    </div>
+                    
+                    <!-- Custom Location Dropdown -->
+                    <div 
+                        id="locationDropdown"
+                        class="absolute z-50 w-full mt-2 bg-dark-bg/98 backdrop-blur-md border border-white/10 rounded-xl shadow-xl overflow-hidden hidden"
+                    >
+                        <div class="max-h-56 overflow-y-auto">
+                            <div id="locationSuggestionsList"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Analysis Results -->
+        <section id="analysisResults" class="hidden min-h-screen py-20 px-4">
+            <div class="container mx-auto max-w-7xl">
+                <button onclick="goBackFromAnalysis()" class="mb-8 inline-flex items-center gap-2 text-text-dim hover:text-white transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    Back
+                </button>
+                
+                <h2 class="text-5xl md:text-6xl font-bold mb-4 gradient-text">Business Gap Analysis</h2>
+                <p id="analysisLocation" class="text-xl text-text-dim mb-12"></p>
+                
+                <!-- Heat Map -->
+                <div class="glass-effect rounded-3xl p-8 mb-8">
+                    <div class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <span class="text-3xl">📍</span>
+                        Demand & Business Density Heat Map
+                    </div>
+                    
+                    <!-- Map Controls -->
+                    <div class="flex flex-wrap gap-3 mb-6">
+                        <button onclick="showHeatmap('demand')" class="map-btn active px-6 py-3 rounded-xl font-semibold transition-all hover:scale-105 bg-gradient-to-r from-neon-blue to-neon-purple">
+                            🔥 Demand
+                        </button>
+                        <button onclick="showHeatmap('competition')" class="map-btn px-6 py-3 rounded-xl font-semibold transition-all hover:scale-105 bg-white/5">
+                            🏢 Competition
+                        </button>
+                        <button onclick="showHeatmap('opportunity')" class="map-btn px-6 py-3 rounded-xl font-semibold transition-all hover:scale-105 bg-white/5">
+                            ⭐ Opportunity
+                        </button>
+                        <button onclick="showHeatmap('traffic')" class="map-btn px-6 py-3 rounded-xl font-semibold transition-all hover:scale-105 bg-white/5">
+                            🚶 Traffic
+                        </button>
+                    </div>
+                    
+                    <!-- Map Container -->
+                    <div id="map" class="w-full h-[500px] rounded-2xl overflow-hidden border-2 border-white/10 mb-6"></div>
+                    
+                    <!-- Map Legend -->
+                    <div class="flex flex-wrap gap-6 justify-center mb-6">
+                        <div class="flex items-center gap-2">
+                            <div class="w-5 h-5 rounded-full" style="background: rgba(255, 0, 110, 0.8);"></div>
+                            <span class="text-sm text-text-dim">High Demand / Competition</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-5 h-5 rounded-full" style="background: rgba(182, 38, 255, 0.6);"></div>
+                            <span class="text-sm text-text-dim">Medium Activity</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-5 h-5 rounded-full" style="background: rgba(0, 217, 255, 0.4);"></div>
+                            <span class="text-sm text-text-dim">Low / Opportunity</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Map Stats -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="stats-card glass-effect rounded-2xl p-6 text-center">
+                            <div id="stat-businesses" class="text-4xl font-bold text-neon-blue mb-2">--</div>
+                            <div class="text-sm text-text-dim">Businesses Found</div>
+                        </div>
+                        <div class="stats-card glass-effect rounded-2xl p-6 text-center">
+                            <div id="stat-demand" class="text-4xl font-bold text-neon-purple mb-2">--</div>
+                            <div class="text-sm text-text-dim">Demand Score</div>
+                        </div>
+                        <div class="stats-card glass-effect rounded-2xl p-6 text-center">
+                            <div id="stat-gap" class="text-4xl font-bold text-neon-pink mb-2">--</div>
+                            <div class="text-sm text-text-dim">Gap Score</div>
+                        </div>
+                        <div class="stats-card glass-effect rounded-2xl p-6 text-center">
+                            <div id="stat-recommendation" class="text-lg font-bold mb-2">--</div>
+                            <div class="text-sm text-text-dim">Recommendation</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Area Composition -->
+                <div id="areaComposition" class="glass-effect rounded-3xl p-8 mb-8">
+                    <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <span class="text-3xl">🏘️</span>
+                        Area Composition
+                    </h3>
+                    <div id="compositionGrid" class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="col-span-full text-center py-12">
+                            <div class="inline-block w-12 h-12 border-4 border-neon-blue border-t-transparent rounded-full animate-spin mb-4"></div>
+                            <p class="text-text-dim">AI is analyzing market data...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Existing Business Inventory -->
+                <div id="businessInventory" class="glass-effect rounded-3xl p-8 mb-8">
+                    <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <span class="text-3xl">🏪</span>
+                        Existing Business Inventory
+                    </h3>
+                    <div id="inventoryContent">
+                        <div class="text-center py-8">
+                            <div class="inline-block w-10 h-10 border-4 border-neon-purple border-t-transparent rounded-full animate-spin mb-3"></div>
+                            <p class="text-text-dim text-sm">Loading inventory data...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Gap Analysis -->
+                <div id="gapAnalysis" class="glass-effect rounded-3xl p-8 mb-8">
+                    <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <span class="text-3xl">🎯</span>
+                        Gap Analysis
+                    </h3>
+                    <div id="gapContent">
+                        <div class="text-center py-8">
+                            <div class="inline-block w-10 h-10 border-4 border-neon-pink border-t-transparent rounded-full animate-spin mb-3"></div>
+                            <p class="text-text-dim text-sm">Analyzing market gaps...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Business Opportunities -->
+                <div id="opportunities" class="glass-effect rounded-3xl p-8 mb-8">
+                    <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <span class="text-3xl">💡</span>
+                        Business Opportunity Suggestions
+                    </h3>
+                    <ul id="opportunityList" class="space-y-6">
+                        <div class="text-center py-8">
+                            <div class="inline-block w-10 h-10 border-4 border-neon-blue border-t-transparent rounded-full animate-spin mb-3"></div>
+                            <p class="text-text-dim text-sm">Generating opportunities...</p>
+                        </div>
+                    </ul>
+                </div>
+                
+                <!-- Actionable Recommendations -->
+                <div id="recommendations" class="glass-effect rounded-3xl p-8 mb-8">
+                    <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <span class="text-3xl">✅</span>
+                        Actionable Recommendations
+                    </h3>
+                    <div id="recommendationContent">
+                        <div class="text-center py-8">
+                            <div class="inline-block w-10 h-10 border-4 border-neon-purple border-t-transparent rounded-full animate-spin mb-3"></div>
+                            <p class="text-text-dim text-sm">Creating recommendations...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Relevant Schemes -->
+                <div id="relevantSchemes" class="glass-effect rounded-3xl p-8 mb-8">
+                    <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <span class="text-3xl">💰</span>
+                        Relevant Government Schemes
+                    </h3>
+                    <div id="relevantSchemesGrid" class="grid lg:grid-cols-2 gap-6"></div>
+                </div>
+            </div>
+        </section>
+        
+    </div>
+    
+    <script>
+        // ==================== STATE MANAGEMENT ====================
+        let userType = null;
+        let selectedField = null;
+        let selectedSubcategory = null;
+        let currentLocation = '';
+        let map = null;
+        let heatmap = null;
+        let markers = [];
+        let searchMarker = null;
+        let searchCircle = null;
+        let placesService = null;
+        let geocoder = null;
+        let currentHeatmapType = 'demand';
+        let mapInitialized = false;
+        
+        // ==================== LOCATION SUGGESTIONS ====================
+        const popularLocalities = [
+            'Saheed Nagar', 'Jayadev Vihar', 'Patia', 'Chandrasekharpur',
+            'Kalinga Nagar', 'Nayapalli', 'Satyanagar', 'Baramunda',
+            'IRC Village', 'Bomikhal', 'Rasulgarh', 'Mancheswar',
+            'Gangapur', 'Dumduma', 'Khandagiri', 'Vani Vihar',
+            'Acharya Vihar', 'Laxmisagar', 'Old Town', 'Madhusudan Nagar',
+            'Unit 1', 'Unit 3', 'Unit 4', 'Unit 6', 'CRP Square'
+        ];
+        
+        function handleLocationInput(input) {
+            const value = input.value.trim();
+            // Add visual feedback when user types
+            if (value) {
+                input.style.borderColor = 'rgba(0, 217, 255, 0.5)';
+                input.style.boxShadow = '0 0 15px rgba(0, 217, 255, 0.15)';
+            } else {
+                input.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+                input.style.boxShadow = 'none';
+            }
+            
+            // Filter and show suggestions
+            filterSuggestions(value);
+        }
+        
+        function filterSuggestions(query) {
+            const dropdown = document.getElementById('locationDropdown');
+            
+            if (!query) {
+                // Show all suggestions when empty
+                renderSuggestions(popularLocalities);
+                return;
+            }
+            
+            const filtered = popularLocalities.filter(locality => 
+                locality.toLowerCase().includes(query.toLowerCase())
+            );
+            
+            renderSuggestions(filtered);
+        }
+        
+        function renderSuggestions(suggestions) {
+            const list = document.getElementById('locationSuggestionsList');
+            const dropdown = document.getElementById('locationDropdown');
+            
+            if (suggestions.length === 0) {
+                dropdown.classList.add('hidden');
+                return;
+            }
+            
+            dropdown.classList.remove('hidden');
+            
+            list.innerHTML = suggestions.map((locality) => `
+                <div 
+                    class="px-4 py-3 cursor-pointer text-gray-300 hover:bg-white/5 hover:text-white transition-colors duration-150 border-b border-white/5 last:border-b-0 flex items-center gap-3"
+                    onclick="selectLocation('${locality}, Bhubaneswar')"
+                >
+                    <svg class="w-4 h-4 text-neon-blue/70 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    <span class="flex-1">${locality}</span>
+                    <span class="text-xs text-text-dim">Bhubaneswar</span>
+                </div>
+            `).join('');
+        }
+        
+        function showLocationDropdown() {
+            const dropdown = document.getElementById('locationDropdown');
+            const input = document.getElementById('locationInput');
+            
+            // Show dropdown
+            dropdown.classList.remove('hidden');
+            
+            // Render all suggestions
+            renderSuggestions(popularLocalities);
+            
+            // Add glow effect
+            input.style.boxShadow = '0 0 15px rgba(0, 217, 255, 0.15)';
+            input.style.borderColor = 'rgba(0, 217, 255, 0.5)';
+        }
+        
+        function hideLocationDropdown() {
+            const dropdown = document.getElementById('locationDropdown');
+            const input = document.getElementById('locationInput');
+            
+            // Hide dropdown
+            dropdown.classList.add('hidden');
+            
+            // Remove glow effect if no value
+            if (!input.value.trim()) {
+                input.style.boxShadow = 'none';
+                input.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+            }
+        }
+        
+        function selectLocation(location) {
+            const input = document.getElementById('locationInput');
+            input.value = location;
+            
+            // Add selection glow
+            input.style.borderColor = '#00D9FF';
+            input.style.boxShadow = '0 0 20px rgba(0, 217, 255, 0.25)';
+            
+            // Hide dropdown
+            hideLocationDropdown();
+            
+            // Focus on input
+            input.focus();
+        }
+        
+        // ==================== BUSINESS CATEGORIES ====================
+        const businessFields = {
+            'Food & Beverage': { 
+                icon: '🍽️', 
+                hasSubcategories: true,
+                subcategories: {
+                    'Restaurant': { icon: '🍽️' },
+                    'Cloud Kitchen': { icon: '👨‍🍳' },
+                    'Street Food': { icon: '🌮' },
+                    'Bakery / Café': { icon: '☕' },
+                    'Beverage-only': { icon: '🥤' }
+                }
+            },
+            'Retail': { icon: '🏪', hasSubcategories: false },
+            'Stationery': { icon: '📚', hasSubcategories: false },
+            'Healthcare': { 
+                icon: '🏥', 
+                hasSubcategories: true,
+                subcategories: {
+                    'Pharmacy / Drug Store': { icon: '💊' },
+                    'Diagnostic Lab': { icon: '🔬' },
+                    'Dental Clinic': { icon: '🦷' },
+                    'Eye Care / Opticals': { icon: '👁️' },
+                    'Physiotherapy Center': { icon: '💪' },
+                    'Home Healthcare': { icon: '🏠' },
+                    'General Clinic': { icon: '👨‍⚕️' }
+                }
+            },
+            'Services': { icon: '🔧', hasSubcategories: false },
+            'Education-related': { icon: '🎓', hasSubcategories: false },
+            'Others': { icon: '💼', hasSubcategories: false }
+        };
+        
+        // ==================== GOVERNMENT SCHEMES DATA ====================
+        const schemes = {
+            'Food & Beverage': [
+                {
+                    name: 'MUDRA Loan - Kishore',
+                    authority: 'Government of India',
+                    amount: '₹50,000 - ₹5 Lakhs',
+                    description: 'Collateral-free loans for food businesses. Ideal for setting up small restaurants, cloud kitchens, or food stalls.',
+                    eligibility: ['Indian citizen', 'Valid business plan', 'No loan defaults'],
+                    link: 'https://www.mudra.org.in/'
+                },
+                {
+                    name: 'Stand-Up India',
+                    authority: 'Government of India',
+                    amount: '₹10L - ₹1 Crore',
+                    description: 'Bank loans for SC/ST and Women entrepreneurs for greenfield food enterprises.',
+                    eligibility: ['SC/ST or Women', 'Age 18+', 'First-time entrepreneur'],
+                    link: 'https://www.standupmitra.in/'
+                }
+            ],
+            'Healthcare': [
+                {
+                    name: 'Pradhan Mantri Jan Aushadhi Yojana',
+                    authority: 'Bureau of Pharma PSUs of India',
+                    amount: 'Up to ₹5 Lakhs',
+                    description: 'Financial assistance to open Jan Aushadhi Kendras selling generic medicines at affordable prices.',
+                    eligibility: ['Indian citizen', 'Pharmacy degree holder preferred', 'No criminal background'],
+                    link: 'https://www.janaushadhi.gov.in/'
+                },
+                {
+                    name: 'National Health Mission (NHM)',
+                    authority: 'Ministry of Health & Family Welfare',
+                    amount: 'Variable based on proposal',
+                    description: 'Funding support for setting up healthcare facilities in underserved areas, especially for diagnostic and primary care.',
+                    eligibility: ['Registered healthcare provider', 'Valid licenses', 'Area need assessment'],
+                    link: 'https://nhm.gov.in/'
+                },
+                {
+                    name: 'AYUSH Mission',
+                    authority: 'Ministry of AYUSH',
+                    amount: '₹10 Lakhs - ₹50 Lakhs',
+                    description: 'Support for traditional medicine practices including Ayurveda, Yoga, and holistic wellness centers.',
+                    eligibility: ['AYUSH qualification', 'Registered practitioner', 'Business plan required'],
+                    link: 'https://ayush.gov.in/'
+                },
+                {
+                    name: 'MUDRA Loan - Healthcare',
+                    authority: 'Government of India',
+                    amount: '₹50,000 - ₹10 Lakhs',
+                    description: 'Loans for setting up clinics, pharmacies, diagnostic centers, and other healthcare services.',
+                    eligibility: ['Indian citizen', 'Valid medical/pharmacy license', 'No loan defaults'],
+                    link: 'https://www.mudra.org.in/'
+                }
+            ],
+            'default': [
+                {
+                    name: 'MUDRA Loan - Tarun',
+                    authority: 'Government of India',
+                    amount: '₹5 - ₹10 Lakhs',
+                    description: 'For established businesses looking to expand operations.',
+                    eligibility: ['Indian citizen', 'Valid business plan'],
+                    link: 'https://www.mudra.org.in/'
+                }
+            ]
+        };
+        
+        // ==================== ANALYSIS DATA ====================
+        const analysisData = {
+            'Food & Beverage': {
+                'Restaurant': {
+                    composition: {
+                        'Residential': '45%',
+                        'Commercial': '30%',
+                        'Mixed': '25%'
+                    },
+                    inventory: {
+                        existing: '3-4 casual dining, 2 QSR chains, 5+ small eateries',
+                        saturation: 'Medium-High in casual dining, Low in premium segment'
+                    },
+                    gaps: [
+                        {
+                            demand: 'Young professionals wanting healthy, convenient lunch options',
+                            missing: 'Healthy quick-service restaurants or salad bars',
+                            reason: 'Most restaurants focus on heavy meals, limited healthy options'
+                        }
+                    ],
+                    opportunities: [
+                        {
+                            title: 'Healthy Quick-Service Restaurant',
+                            why: 'Growing health consciousness but no focused healthy eatery',
+                            target: 'Working professionals, fitness enthusiasts, health-conscious families',
+                            difference: 'Transparent calories, fresh ingredients, quick service',
+                            investment: '₹12-20 Lakhs',
+                            roi: '18-24 months'
+                        }
+                    ],
+                    recommendations: [
+                        {
+                            title: 'Focus on Lunch Crowd',
+                            description: 'Target 12 PM - 2 PM with office lunch combos. This time slot has highest footfall and margins.'
+                        },
+                        {
+                            title: 'Digital Presence',
+                            description: 'Be on Swiggy/Zomato from Day 1. 60% of sales come from delivery in first 6 months.'
+                        }
+                    ]
+                }
+            },
+            'Healthcare': {
+                'Pharmacy / Drug Store': {
+                    composition: {
+                        'Residential': '50%',
+                        'Commercial': '25%',
+                        'Near Hospitals': '25%'
+                    },
+                    inventory: {
+                        existing: '2-3 standalone pharmacies, 1 chain pharmacy',
+                        saturation: 'Medium - underserved in residential colonies'
+                    },
+                    gaps: [
+                        {
+                            demand: '24/7 emergency medicines and chronic disease medications',
+                            missing: '24-hour pharmacy with home delivery',
+                            reason: 'No round-the-clock pharmacy in the area, existing stores close by 9 PM'
+                        },
+                        {
+                            demand: 'Generic medicines at affordable prices',
+                            missing: 'Jan Aushadhi Kendra or budget generic pharmacy',
+                            reason: 'Branded medicines are expensive, customers seek cheaper alternatives'
+                        }
+                    ],
+                    opportunities: [
+                        {
+                            title: '24/7 Pharmacy with Home Delivery',
+                            why: 'Emergency medicines needed at night, no existing option',
+                            target: 'Families with elderly, patients with chronic conditions, hospitals nearby',
+                            difference: '24x7 availability, free home delivery, online ordering app',
+                            investment: '₹8-15 Lakhs',
+                            roi: '12-18 months'
+                        },
+                        {
+                            title: 'Jan Aushadhi Generic Medicine Store',
+                            why: 'Growing demand for affordable generic medicines',
+                            target: 'Middle-class families, senior citizens, low-income groups',
+                            difference: 'Government-backed, 50-80% cheaper than branded medicines',
+                            investment: '₹3-5 Lakhs',
+                            roi: '6-12 months'
+                        }
+                    ],
+                    recommendations: [
+                        {
+                            title: 'Partner with Local Clinics',
+                            description: 'Tie up with 2-3 nearby clinics for prescription referrals. This ensures consistent customer flow.'
+                        },
+                        {
+                            title: 'Add FMCG Products',
+                            description: 'Stock fast-moving consumer goods like baby products, skincare, and wellness items to increase average bill value by 30%.'
+                        },
+                        {
+                            title: 'Implement POS Billing',
+                            description: 'Use pharmacy management software with expiry tracking and inventory alerts to minimize losses.'
+                        }
+                    ]
+                },
+                'Diagnostic Lab': {
+                    composition: {
+                        'Near Hospitals': '40%',
+                        'Commercial': '35%',
+                        'Residential': '25%'
+                    },
+                    inventory: {
+                        existing: '1-2 hospital-affiliated labs, limited standalone options',
+                        saturation: 'Low - major gap in home sample collection'
+                    },
+                    gaps: [
+                        {
+                            demand: 'Home sample collection for elderly and bedridden patients',
+                            missing: 'Lab with reliable home collection service',
+                            reason: 'Elderly patients find it difficult to visit labs, especially for fasting tests'
+                        },
+                        {
+                            demand: 'Affordable full body checkup packages',
+                            missing: 'Budget diagnostic packages under ₹1000',
+                            reason: 'Existing labs charge ₹2000+ for basic packages'
+                        }
+                    ],
+                    opportunities: [
+                        {
+                            title: 'Home Sample Collection Lab',
+                            why: 'No dedicated service in the area, aging population increasing',
+                            target: 'Senior citizens, working professionals, post-surgical patients',
+                            difference: 'Trained phlebotomists, GPS-tracked sample collection, timely reports',
+                            investment: '₹15-25 Lakhs',
+                            roi: '18-24 months'
+                        },
+                        {
+                            title: 'Budget Diagnostic Center',
+                            why: 'High prices deter routine health checks',
+                            target: 'Families, corporate employees, elderly',
+                            difference: 'Competitive pricing, membership plans, insurance tie-ups',
+                            investment: '₹20-35 Lakhs',
+                            roi: '24-30 months'
+                        }
+                    ],
+                    recommendations: [
+                        {
+                            title: 'NABL Accreditation',
+                            description: 'Obtain NABL accreditation within 6 months to build trust and attract insurance patients.'
+                        },
+                        {
+                            title: 'Corporate Tie-ups',
+                            description: 'Tie up with 5+ local companies for employee health checkups. This provides steady revenue.'
+                        },
+                        {
+                            title: 'Online Report Portal',
+                            description: 'Launch a user-friendly app for booking tests, viewing reports, and tracking health metrics.'
+                        }
+                    ]
+                },
+                'Dental Clinic': {
+                    composition: {
+                        'Commercial': '45%',
+                        'Near Schools': '30%',
+                        'Residential': '25%'
+                    },
+                    inventory: {
+                        existing: '1-2 dental clinics, mostly general dentistry',
+                        saturation: 'Low - no specialized orthodontics or implants'
+                    },
+                    gaps: [
+                        {
+                            demand: 'Orthodontic treatment (braces, aligners) for adults',
+                            missing: 'Specialist for adult orthodontics and cosmetic dentistry',
+                            reason: 'Most clinics focus on basic dental care, limited aesthetic treatments'
+                        },
+                        {
+                            demand: 'Pediatric dental care',
+                            missing: 'Child-friendly dental clinic with specialist',
+                            reason: 'Parents prefer specialized care for kids but no dedicated pediatric dentist'
+                        }
+                    ],
+                    opportunities: [
+                        {
+                            title: 'Specialized Orthodontic & Aesthetic Clinic',
+                            why: 'Growing demand for cosmetic dentistry among professionals',
+                            target: 'Working professionals, bride/groom families, teenagers',
+                            difference: 'Invisible braces, smile design, dental implants, laser treatments',
+                            investment: '₹25-40 Lakhs',
+                            roi: '24-36 months'
+                        },
+                        {
+                            title: 'Pediatric Dental Center',
+                            why: 'No dedicated kids dentist in the area',
+                            target: 'Families with children, schools nearby',
+                            difference: 'Fun environment, behavior management, preventive care focus',
+                            investment: '₹15-25 Lakhs',
+                            roi: '18-24 months'
+                        }
+                    ],
+                    recommendations: [
+                        {
+                            title: 'Digital Marketing',
+                            description: 'Focus on Instagram and Facebook with before-after cases. 70% of dental patients research online first.'
+                        },
+                        {
+                            title: 'EMI Options',
+                            description: 'Partner with banks for 0% EMI on treatments above ₹50,000. This increases high-value conversions.'
+                        },
+                        {
+                            title: 'School Programs',
+                            description: 'Conduct dental checkup camps in nearby schools. Build reputation and generate pediatric referrals.'
+                        }
+                    ]
+                },
+                'Eye Care / Opticals': {
+                    composition: {
+                        'Commercial': '50%',
+                        'Near Schools': '30%',
+                        'Residential': '20%'
+                    },
+                    inventory: {
+                        existing: '1-2 optical stores, limited designer frames',
+                        saturation: 'Low - gap in premium eyewear and contact lenses'
+                    },
+                    gaps: [
+                        {
+                            demand: 'Contact lens fittings and specialty lenses',
+                            missing: 'Specialist for scleral lenses, colored contacts, ortho-K',
+                            reason: 'Most opticals only sell ready-made glasses'
+                        },
+                        {
+                            demand: 'Eye testing equipment with modern technology',
+                            missing: 'Computerized eye exam with retinal scanning',
+                            reason: 'Existing stores use basic autorefractor, missing detailed diagnostics'
+                        }
+                    ],
+                    opportunities: [
+                        {
+                            title: 'Premium Optical Boutique',
+                            why: 'Demand for designer brands and customized eyewear',
+                            target: 'Fashion-conscious youth, professionals, corporate clients',
+                            difference: 'International brands, virtual try-on, personalized styling',
+                            investment: '₹20-35 Lakhs',
+                            roi: '18-24 months'
+                        },
+                        {
+                            title: 'Contact Lens & Specialty Eye Care Center',
+                            why: 'Growing contact lens users but no specialized fitter',
+                            target: 'Teenagers, athletes, professionals who prefer contacts',
+                            difference: 'Complete contact lens services, keratometry, follow-up care',
+                            investment: '₹10-18 Lakhs',
+                            roi: '12-18 months'
+                        }
+                    ],
+                    recommendations: [
+                        {
+                            title: 'Optometrist Partnership',
+                            description: 'Hire a qualified optometrist for comprehensive eye exams. This differentiates from basic opticals.'
+                        },
+                        {
+                            title: 'Vision Insurance Tie-ups',
+                            description: 'Tie up with corporate vision plans for employee eyewear benefits.'
+                        },
+                        {
+                            title: 'Home Eye Testing',
+                            description: 'Offer home eye testing for elderly and differently-abled customers.'
+                        }
+                    ]
+                },
+                'Physiotherapy Center': {
+                    composition: {
+                        'Near Hospitals': '40%',
+                        'Residential': '35%',
+                        'Commercial': '25%'
+                    },
+                    inventory: {
+                        existing: '1 physiotherapy center, mostly basic equipment',
+                        saturation: 'Very Low - no specialized sports or neurological rehab'
+                    },
+                    gaps: [
+                        {
+                            demand: 'Post-surgical rehabilitation and orthopedic rehab',
+                            missing: 'Advanced physiotherapy with modern equipment',
+                            reason: 'Patients travel to city center for quality rehab services'
+                        },
+                        {
+                            demand: 'Sports injury management',
+                            missing: 'Sports medicine specialist and athletic rehab',
+                            reason: 'Growing fitness culture but no sports-specific rehab'
+                        }
+                    ],
+                    opportunities: [
+                        {
+                            title: 'Advanced Orthopedic & Sports Rehab Center',
+                            why: 'No quality sports rehabilitation in the area',
+                            target: 'Athletes, fitness enthusiasts, post-surgical patients',
+                            difference: 'Advanced modalities, treadmill analysis, custom rehabilitation programs',
+                            investment: '₹20-30 Lakhs',
+                            roi: '18-24 months'
+                        },
+                        {
+                            title: 'Geriatric Physiotherapy Home Care',
+                            why: 'Elderly population needs home-based therapy',
+                            target: 'Senior citizens, post-stroke patients, arthritis sufferers',
+                            difference: 'Home visits, elderly-focused care plans, family training',
+                            investment: '₹8-15 Lakhs',
+                            roi: '12-18 months'
+                        }
+                    ],
+                    recommendations: [
+                        {
+                            title: 'Orthopedic Surgeon Referrals',
+                            description: 'Build relationships with 5+ local orthopedic surgeons for post-surgery referrals.'
+                        },
+                        {
+                            title: 'Corporate Wellness Programs',
+                            description: 'Offer workplace ergonomics assessment and employee physiotherapy packages.'
+                        },
+                        {
+                            title: 'Home Visit Service',
+                            description: 'Start with home visits to build trust, then scale to a full center.'
+                        }
+                    ]
+                },
+                'Home Healthcare': {
+                    composition: {
+                        'Residential': '60%',
+                        'Near Senior Living': '25%',
+                        'Commercial': '15%'
+                    },
+                    inventory: {
+                        existing: 'No dedicated home healthcare provider',
+                        saturation: 'Very Low - complete gap in the market'
+                    },
+                    gaps: [
+                        {
+                            demand: 'Professional nursing and caregiving at home',
+                            missing: 'Certified home healthcare agency',
+                            reason: 'Families rely on untrained attendants, lack professional care options'
+                        },
+                        {
+                            demand: 'Medical equipment on rent (wheelchair, oxygen, hospital bed)',
+                            missing: 'Healthcare equipment rental service',
+                            reason: 'Patients buy expensive equipment for short-term use'
+                        }
+                    ],
+                    opportunities: [
+                        {
+                            title: 'Comprehensive Home Healthcare Agency',
+                            why: 'Complete gap in professional home care services',
+                            target: 'Post-hospitalization patients, elderly, chronic illness patients',
+                            difference: 'Trained nurses, certified caregivers, 24/7 doctor on call',
+                            investment: '₹15-25 Lakhs',
+                            roi: '12-18 months'
+                        },
+                        {
+                            title: 'Medical Equipment Rental & Sales',
+                            why: 'No organized rental service in the area',
+                            target: 'Post-surgical patients, elderly families, palliative care',
+                            difference: 'Wide range of equipment, delivery, installation, maintenance',
+                            investment: '₹10-20 Lakhs',
+                            roi: '15-20 months'
+                        }
+                    ],
+                    recommendations: [
+                        {
+                            title: 'Hospital Discharge Planning',
+                            description: 'Partner with hospitals for discharge coordination. Get referrals for post-care patients.'
+                        },
+                        {
+                            title: 'Training Academy',
+                            description: 'Start a caregiver training program to ensure quality staff and create employment.'
+                        },
+                        {
+                            title: 'Subscription Plans',
+                            description: 'Offer monthly care packages for elderly - includes nursing visits, medication management, emergency response.'
+                        }
+                    ]
+                },
+                'General Clinic': {
+                    composition: {
+                        'Residential': '45%',
+                        'Commercial': '35%',
+                        'Near Schools': '20%'
+                    },
+                    inventory: {
+                        existing: '1-2 general practitioners, long waiting times',
+                        saturation: 'Medium - gap in evening clinics and pediatrics'
+                    },
+                    gaps: [
+                        {
+                            demand: 'Evening and weekend clinics for working professionals',
+                            missing: 'Extended hours clinic (7 PM - 10 PM)',
+                            reason: 'Existing clinics close by 2 PM, working people cannot visit during day'
+                        },
+                        {
+                            demand: 'Preventive health checkups and wellness programs',
+                            missing: 'Family wellness clinic with health packages',
+                            reason: 'Focus is only on sick care, no preventive services'
+                        }
+                    ],
+                    opportunities: [
+                        {
+                            title: 'Extended Hours Family Clinic',
+                            why: 'Gap in evening and weekend healthcare access',
+                            target: 'Working professionals, families with kids, elderly',
+                            difference: 'Open 8 AM - 10 PM, online appointment, minimal wait time',
+                            investment: '₹15-25 Lakhs',
+                            roi: '18-24 months'
+                        },
+                        {
+                            title: 'Preventive Health & Wellness Center',
+                            why: 'Growing focus on preventive healthcare',
+                            target: 'Corporate employees, families, health-conscious individuals',
+                            difference: 'Comprehensive health packages, health coaching, follow-up care',
+                            investment: '₹20-30 Lakhs',
+                            roi: '24-30 months'
+                        }
+                    ],
+                    recommendations: [
+                        {
+                            title: 'Teleconsultation',
+                            description: 'Offer video consultations for follow-ups and minor ailments. Reduces clinic load by 30%.'
+                        },
+                        {
+                            title: 'Lab Partnership',
+                            description: 'Tie up with diagnostic labs for on-site sample collection and discounted tests.'
+                        },
+                        {
+                            title: 'Health Card Program',
+                            description: 'Launch annual family health card with unlimited consultations and discounts on tests.'
+                        }
+                    ]
+                }
+            }
+        };
+        
+        // ==================== GOOGLE MAPS LOADER ====================
+        function loadGoogleMaps() {
+            return new Promise((resolve, reject) => {
+                // If already loaded, resolve immediately
+                if (window.googleMapsLoaded && typeof google !== 'undefined' && google.maps) {
+                    resolve();
+                    return;
+                }
+                
+                // If currently loading, wait for it
+                if (window.googleMapsLoading) {
+                    const checkLoaded = setInterval(() => {
+                        if (window.googleMapsLoaded && typeof google !== 'undefined' && google.maps) {
+                            clearInterval(checkLoaded);
+                            resolve();
+                        }
+                    }, 100);
+                    return;
+                }
+                
+                window.googleMapsLoading = true;
+                
+                // Create global callback
+                window.googleMapsOnLoadCallback = function() {
+                    window.googleMapsLoaded = true;
+                    window.googleMapsLoading = false;
+                    // Store reference to google
+                    window.googleMapsResolve();
+                };
+                
+                const script = document.createElement('script');
+                script.src = 'https://maps.googleapis.com/maps/api/js?key=AIzaSyBdhaAGxAN1M5x3L0MtimV1n0dqHky11oE&libraries=places,visualization&callback=googleMapsOnLoadCallback';
+                script.async = true;
+                script.defer = true;
+                script.onerror = function() {
+                    window.googleMapsLoading = false;
+                    reject(new Error('Failed to load Google Maps'));
+                };
+                document.head.appendChild(script);
+                
+                // Store the resolve function for callback
+                window.googleMapsResolve = resolve;
+            });
+        }
+        
+        // ==================== NAVIGATION FUNCTIONS ====================
+        function goToHome() {
+            hideAllScreens();
+            document.getElementById('heroSection').classList.remove('hidden');
+        }
+        
+        function goBack() {
+            hideAllScreens();
+            document.getElementById('heroSection').classList.remove('hidden');
+        }
+        
+        function goBackToFields() {
+            document.getElementById('subcategoryScreen').classList.add('hidden');
+            document.getElementById('fieldSelectionScreen').classList.remove('hidden');
+        }
+        
+        function goBackFromLocation() {
+            document.getElementById('locationScreen').classList.add('hidden');
+            if (selectedField && businessFields[selectedField].hasSubcategories) {
+                document.getElementById('subcategoryScreen').classList.remove('hidden');
+            } else {
+                document.getElementById('fieldSelectionScreen').classList.remove('hidden');
+            }
+        }
+        
+        function goBackFromAnalysis() {
+            document.getElementById('analysisResults').classList.add('hidden');
+            document.getElementById('locationScreen').classList.remove('hidden');
+        }
+        
+        function hideAllScreens() {
+            document.querySelectorAll('section').forEach(section => {
+                section.classList.add('hidden');
+            });
+        }
+        
+        function selectPath(path) {
+            hideAllScreens();
+            
+            if (path === 'idea') {
+                userType = 'idea';
+                document.getElementById('fieldSelectionScreen').classList.remove('hidden');
+                renderBusinessFields();
+            } else if (path === 'explore') {
+                userType = 'explore';
+                document.getElementById('fieldSelectionScreen').classList.remove('hidden');
+                renderBusinessFields();
+            }
+        }
+        
+        function renderBusinessFields() {
+            const grid = document.getElementById('businessFieldGrid');
+            grid.innerHTML = Object.entries(businessFields).map(([name, data]) => `
+                <div class="glass-effect rounded-3xl p-8 cursor-pointer card-hover-effect" onclick="selectField('${name}')">
+                    <div class="text-6xl mb-4">${data.icon}</div>
+                    <h3 class="text-2xl font-bold">${name}</h3>
+                </div>
+            `).join('');
+        }
+        
+        function selectField(field) {
+            selectedField = field;
+            
+            if (businessFields[field].hasSubcategories) {
+                document.getElementById('fieldSelectionScreen').classList.add('hidden');
+                document.getElementById('subcategoryScreen').classList.remove('hidden');
+                document.getElementById('parentCategoryName').textContent = field;
+                renderSubcategories(field);
+            } else {
+                selectedSubcategory = null;
+                document.getElementById('fieldSelectionScreen').classList.add('hidden');
+                document.getElementById('locationScreen').classList.remove('hidden');
+            }
+        }
+        
+        function renderSubcategories(field) {
+            const grid = document.getElementById('subcategoryGrid');
+            const subcategories = businessFields[field].subcategories;
+            
+            grid.innerHTML = Object.entries(subcategories).map(([name, data]) => `
+                <div class="glass-effect rounded-3xl p-8 cursor-pointer card-hover-effect" onclick="selectSubcategory('${name}')">
+                    <div class="text-6xl mb-4">${data.icon}</div>
+                    <h3 class="text-2xl font-bold">${name}</h3>
+                </div>
+            `).join('');
+        }
+        
+        function selectSubcategory(subcategory) {
+            selectedSubcategory = subcategory;
+            document.getElementById('subcategoryScreen').classList.add('hidden');
+            document.getElementById('locationScreen').classList.remove('hidden');
+        }
+        
+        // ==================== LOCATION ANALYSIS ====================
+        async function analyzeLocation() {
+            const location = document.getElementById('locationInput').value.trim();
+            if (!location) {
+                alert('Please enter a location');
+                return;
+            }
+            
+            currentLocation = location;
+            
+            // Reset dynamic data for new analysis
+            dynamicAnalysisData = null;
+            
+            document.getElementById('locationScreen').classList.add('hidden');
+            document.getElementById('analysisResults').classList.remove('hidden');
+            document.getElementById('analysisLocation').textContent = 
+                `Analysis for ${selectedField}${selectedSubcategory ? ' - ' + selectedSubcategory : ''} in ${location}`;
+            
+            // Load Google Maps and initialize
+            loadGoogleMaps().then(async () => {
+                // Check if google is available
+                if (typeof google !== 'undefined' && google.maps) {
+                    if (!mapInitialized) {
+                        initMap();
+                    }
+                    setTimeout(() => {
+                        if (map) {
+                            geocodeAndSearchArea(location);
+                        }
+                    }, 100);
+                    await displayAnalysisResults();
+                } else {
+                    // Fallback - show analysis without map
+                    console.log('Google Maps not available, showing analysis only');
+                    await displayAnalysisResults();
+                    document.getElementById('map').innerHTML = `
+                        <div class="flex items-center justify-center h-full text-text-dim">
+                            <div class="text-center">
+                                <svg class="w-16 h-16 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+                                </svg>
+                                <p>Map view for ${location}</p>
+                                <p class="text-sm mt-2">Google Maps integration required for live map</p>
+                            </div>
+                        </div>
+                    `;
+                }
+            }).catch(async error => {
+                console.error('Error loading Google Maps:', error);
+                await displayAnalysisResults();
+                // Show fallback map view
+                document.getElementById('map').innerHTML = `
+                    <div class="flex items-center justify-center h-full text-text-dim">
+                        <div class="text-center">
+                            <svg class="w-16 h-16 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+                            </svg>
+                            <p>Analysis complete for ${location}</p>
+                            <p class="text-sm mt-2">Unable to load map</p>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+        
+        function initMap() {
+            try {
+                if (typeof google === 'undefined' || !google.maps) {
+                    console.error('Google Maps API not available');
+                    return;
+                }
+                
+                const mapElement = document.getElementById('map');
+                if (!mapElement || mapInitialized) return;
+                
+                map = new google.maps.Map(mapElement, {
+                    center: { lat: 20.2961, lng: 85.8245 },
+                    zoom: 13,
+                    styles: [
+                        { elementType: "geometry", stylers: [{ color: "#0A0E27" }] },
+                        { elementType: "labels.text.stroke", stylers: [{ color: "#0A0E27" }] },
+                        { elementType: "labels.text.fill", stylers: [{ color: "#8B9BB4" }] },
+                        {
+                            featureType: "road",
+                            elementType: "geometry",
+                            stylers: [{ color: "#1a1f3a" }]
+                        },
+                        {
+                            featureType: "water",
+                            elementType: "geometry",
+                            stylers: [{ color: "#00D9FF" }, { lightness: -80 }]
+                        }
+                    ],
+                    zoomControl: true,
+                    mapTypeControl: false,
+                    streetViewControl: false,
+                    fullscreenControl: true
+                });
+                
+                heatmap = new google.maps.visualization.HeatmapLayer({
+                    data: generateHeatmapDataByType('demand'),
+                    map: map,
+                    radius: 50,
+                    opacity: 0.6,
+                    gradient: [
+                        'rgba(0, 217, 255, 0)',
+                        'rgba(0, 217, 255, 0.4)',
+                        'rgba(182, 38, 255, 0.5)',
+                        'rgba(182, 38, 255, 0.7)',
+                        'rgba(255, 0, 110, 0.8)',
+                        'rgba(255, 0, 110, 1)'
+                    ]
+                });
+                
+                placesService = new google.maps.places.PlacesService(map);
+                geocoder = new google.maps.Geocoder();
+                mapInitialized = true;
+                
+                updateMapStats('demand');
+            } catch (error) {
+                console.error('Error initializing map:', error);
+            }
+        }
+        
+        function geocodeAndSearchArea(address) {
+            if (!geocoder || !map) return;
+            
+            clearMarkers();
+            
+            geocoder.geocode({ address: address + ', Bhubaneswar, India' }, function(results, status) {
+                if (status === 'OK') {
+                    const location = results[0].geometry.location;
+                    
+                    // Smooth pan to the new location
+                    map.panTo(location);
+                    map.setZoom(14);
+                    
+                    if (searchMarker) searchMarker.setMap(null);
+                    
+                    // Create custom marker for searched location
+                    searchMarker = new google.maps.Marker({
+                        position: location,
+                        map: map,
+                        title: 'Target Location: ' + address,
+                        icon: {
+                            path: google.maps.SymbolPath.CIRCLE,
+                            scale: 12,
+                            fillColor: '#00D9FF',
+                            fillOpacity: 1,
+                            strokeColor: '#ffffff',
+                            strokeWeight: 3
+                        },
+                        animation: google.maps.Animation.DROP
+                    });
+                    
+                    // Add search radius circle
+                    if (searchCircle) searchCircle.setMap(null);
+                    searchCircle = new google.maps.Circle({
+                        strokeColor: '#B626FF',
+                        strokeOpacity: 0.5,
+                        strokeWeight: 2,
+                        fillColor: '#B626FF',
+                        fillOpacity: 0.1,
+                        center: location,
+                        radius: 1500
+                    });
+                    searchCircle.setMap(map);
+                    
+                    // Generate heatmap and markers for this location
+                    refreshHeatmapData();
+                    addNearbyBusinessMarkers();
+                    
+                }
+            });
+        }
+        
+        function clearMarkers() {
+            markers.forEach(marker => marker.setMap(null));
+            markers = [];
+            if (searchCircle) {
+                searchCircle.setMap(null);
+                searchCircle = null;
+            }
+        }
+        
+        // ==================== HEATMAP FUNCTIONS ====================
+        function showHeatmap(type) {
+            currentHeatmapType = type;
+            
+            document.querySelectorAll('.map-btn').forEach(btn => {
+                btn.classList.remove('active', 'from-neon-blue', 'to-neon-purple');
+                btn.classList.add('bg-white/5');
+            });
+            
+            event.target.classList.remove('bg-white/5');
+            event.target.classList.add('active', 'bg-gradient-to-r', 'from-neon-blue', 'to-neon-purple');
+            
+            const newData = generateHeatmapDataByType(type);
+            if (heatmap) heatmap.setData(newData);
+            
+            updateMapStats(type);
+            addMarkersByType(type);
+        }
+        
+        function generateHeatmapDataByType(type) {
+            const data = [];
+            if (!map || typeof google === 'undefined') return data;
+            
+            const center = map.getCenter();
+            const typeConfigs = {
+                demand: [
+                    { lat: 0.005, lng: 0.003, weight: 5 },
+                    { lat: 0.003, lng: -0.002, weight: 4 },
+                    { lat: -0.002, lng: 0.004, weight: 3 },
+                    { lat: -0.004, lng: -0.003, weight: 4 },
+                    { lat: 0.006, lng: 0.001, weight: 2 }
+                ],
+                competition: [
+                    { lat: 0.005, lng: 0.003, weight: 4 },
+                    { lat: 0.003, lng: -0.002, weight: 5 },
+                    { lat: -0.002, lng: 0.004, weight: 2 },
+                    { lat: -0.004, lng: -0.003, weight: 3 },
+                    { lat: 0.006, lng: 0.001, weight: 4 }
+                ],
+                opportunity: [
+                    { lat: 0.005, lng: 0.003, weight: 1 },
+                    { lat: 0.003, lng: -0.002, weight: 2 },
+                    { lat: -0.002, lng: 0.004, weight: 5 },
+                    { lat: -0.004, lng: -0.003, weight: 4 },
+                    { lat: 0.006, lng: 0.001, weight: 5 }
+                ],
+                traffic: [
+                    { lat: 0.005, lng: 0.003, weight: 5 },
+                    { lat: 0.003, lng: -0.002, weight: 4 },
+                    { lat: -0.002, lng: 0.004, weight: 3 },
+                    { lat: -0.004, lng: -0.003, weight: 4 },
+                    { lat: 0.006, lng: 0.001, weight: 3 }
+                ]
+            };
+            
+            const points = typeConfigs[type] || typeConfigs.demand;
+            
+            points.forEach(point => {
+                data.push({
+                    location: new google.maps.LatLng(
+                        center.lat() + point.lat,
+                        center.lng() + point.lng
+                    ),
+                    weight: point.weight
+                });
+            });
+            
+            return data;
+        }
+        
+        function addMarkersByType(type) {
+            clearMarkers();
+            if (!map || typeof google === 'undefined') return;
+            
+            const center = map.getCenter();
+            const field = selectedField || 'Food & Beverage';
+            
+            // Define business type colors
+            const businessColors = {
+                'Food & Beverage': { primary: '#FF6B6B', secondary: '#FF8E8E' },
+                'Healthcare': { primary: '#4ECDC4', secondary: '#7EDDD6' },
+                'Retail': { primary: '#45B7D1', secondary: '#6FC9DC' },
+                'default': { primary: '#00D9FF', secondary: '#33DDFF' }
+            };
+            
+            const colors = businessColors[field] || businessColors['default'];
+            
+            const markerConfigs = {
+                competition: [
+                    { lat: 0.005, lng: 0.003, title: `${field} Business A`, icon: getFieldIcon(field) },
+                    { lat: 0.003, lng: -0.002, title: `${field} Business B`, icon: getFieldIcon(field) },
+                    { lat: -0.004, lng: -0.003, title: `${field} Business C`, icon: getFieldIcon(field) }
+                ],
+                opportunity: [
+                    { lat: -0.002, lng: 0.004, title: 'High Opportunity Zone', icon: '⭐' },
+                    { lat: 0.006, lng: 0.001, title: 'Growth Area', icon: '📈' }
+                ]
+            };
+            
+            const markerData = markerConfigs[type] || [];
+            
+            markerData.forEach(m => {
+                const marker = new google.maps.Marker({
+                    position: {
+                        lat: center.lat() + m.lat,
+                        lng: center.lng() + m.lng
+                    },
+                    map: map,
+                    title: m.title,
+                    animation: google.maps.Animation.DROP
+                });
+                
+                const infoWindow = new google.maps.InfoWindow({
+                    content: `
+                        <div style="padding: 10px; color: #0A0E27; min-width: 150px;">
+                            <div style="font-size: 24px; margin-bottom: 5px;">${m.icon}</div>
+                            <strong style="font-size: 14px;">${m.title}</strong>
+                            <div style="margin-top: 8px; font-size: 12px; color: #666;">
+                                ${type === 'opportunity' ? '🎯 Low competition, High demand' : '📊 Moderate market presence'}
+                            </div>
+                        </div>
+                    `
+                });
+                
+                marker.addListener('click', () => {
+                    infoWindow.open(map, marker);
+                });
+                
+                markers.push(marker);
+            });
+        }
+        
+        function getFieldIcon(field) {
+            const icons = {
+                'Food & Beverage': '🍽️',
+                'Healthcare': '🏥',
+                'Retail': '🏪',
+                'Stationery': '📚',
+                'Services': '🔧',
+                'Education-related': '🎓',
+                'Others': '💼'
+            };
+            return icons[field] || '📍';
+        }
+        
+        function refreshHeatmapData() {
+            const newData = generateHeatmapDataByType(currentHeatmapType);
+            if (heatmap) heatmap.setData(newData);
+            updateMapStats(currentHeatmapType);
+        }
+        
+        function addNearbyBusinessMarkers() {
+            if (!map || typeof google === 'undefined') return;
+            
+            clearMarkers();
+            
+            const center = map.getCenter();
+            const field = selectedField || 'Food & Beverage';
+            const subcategory = selectedSubcategory || 'Restaurant';
+            
+            // Define business type icons and colors
+            const businessTypes = {
+                'Food & Beverage': {
+                    icon: '🍽️',
+                    color: '#FF6B6B',
+                    types: ['restaurant', 'cafe', 'food']
+                },
+                'Healthcare': {
+                    icon: '🏥',
+                    color: '#4ECDC4',
+                    types: ['hospital', 'pharmacy', 'doctor']
+                },
+                'Retail': {
+                    icon: '🏪',
+                    color: '#45B7D1',
+                    types: ['store', 'shop', 'mall']
+                },
+                'default': {
+                    icon: '📍',
+                    color: '#00D9FF',
+                    types: ['business']
+                }
+            };
+            
+            const bizType = businessTypes[field] || businessTypes['default'];
+            
+            // Generate random business markers around the searched location
+            const numBusinesses = Math.floor(Math.random() * 8) + 4; // 4-12 businesses
+            
+            for (let i = 0; i < numBusinesses; i++) {
+                const latOffset = (Math.random() - 0.5) * 0.015;
+                const lngOffset = (Math.random() - 0.5) * 0.015;
+                
+                const marker = new google.maps.Marker({
+                    position: {
+                        lat: center.lat() + latOffset,
+                        lng: center.lng() + lngOffset
+                    },
+                    map: map,
+                    title: `${bizType.icon} ${subcategory} ${i + 1}`,
+                    icon: {
+                        path: google.maps.SymbolPath.CIRCLE,
+                        scale: 8,
+                        fillColor: bizType.color,
+                        fillOpacity: 0.8,
+                        strokeColor: '#ffffff',
+                        strokeWeight: 2
+                    },
+                    animation: google.maps.Animation.DROP
+                });
+                
+                // Create info window content
+                const infoContent = `
+                    <div style="padding: 12px; min-width: 180px; color: #0A0E27;">
+                        <div style="font-size: 28px; margin-bottom: 8px;">${bizType.icon}</div>
+                        <div style="font-weight: 600; font-size: 15px; margin-bottom: 4px;">${subcategory}</div>
+                        <div style="font-size: 12px; color: #666; margin-bottom: 8px;">📍 ${(Math.random() * 2 + 0.2).toFixed(1)} km away</div>
+                        <div style="display: flex; gap: 8px;">
+                            <span style="background: #10B981; color: white; padding: 3px 8px; border-radius: 4px; font-size: 11px;">● Active</span>
+                        </div>
+                    </div>
+                `;
+                
+                const infoWindow = new google.maps.InfoWindow({
+                    content: infoContent
+                });
+                
+                marker.addListener('click', () => {
+                    infoWindow.open(map, marker);
+                });
+                
+                markers.push(marker);
+            }
+        }
+        
+        function updateMapStats(type) {
+            const stats = {
+                businesses: Math.floor(Math.random() * 20) + 10,
+                demand: Math.floor(Math.random() * 40) + 60,
+                gap: Math.floor(Math.random() * 30) + 40,
+                recommendation: 'High Potential'
+            };
+            
+            animateValue('stat-businesses', 0, stats.businesses, 1000);
+            animateValue('stat-demand', 0, stats.demand, 1000, '%');
+            animateValue('stat-gap', 0, stats.gap, 1000, '%');
+            document.getElementById('stat-recommendation').textContent = stats.recommendation;
+        }
+        
+        function animateValue(id, start, end, duration, suffix = '') {
+            const element = document.getElementById(id);
+            if (!element) return;
+            
+            const range = end - start;
+            const increment = range / (duration / 16);
+            let current = start;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if ((increment > 0 && current >= end) || (increment < 0 && current <= end)) {
+                    current = end;
+                    clearInterval(timer);
+                }
+                element.textContent = Math.floor(current) + suffix;
+            }, 16);
+        }
+        
+        // ==================== AI-POWERED DYNAMIC ANALYSIS ====================
+        let dynamicAnalysisData = null;
+        
+        async function generateDynamicAnalysis() {
+            const category = selectedField || 'Food & Beverage';
+            const subcategory = selectedSubcategory || (businessFields[category]?.subcategories ? Object.keys(businessFields[category].subcategories)[0] : category);
+            const location = currentLocation || 'Bhubaneswar';
+            
+            const prompt = `You are a business market analyst. Generate a realistic, detailed market analysis for the following business:
+
+Business Type: ${category} - ${subcategory}
+Location: ${location}
+
+Provide analysis in STRICT JSON format (no markdown, no code blocks, just pure JSON):
+
+{
+  "composition": {
+    "Residential": "percentage like 45%",
+    "Commercial": "percentage like 30%", 
+    "Mixed Use": "percentage like 25%"
+  },
+  "inventory": {
+    "existing": "realistic count and description of existing ${subcategory} businesses in ${location} area",
+    "saturation": "realistic saturation level - Low/Medium/High with specific details"
+  },
+  "gaps": [
+    {
+      "demand": "specific unmet demand for ${subcategory} in ${location}",
+      "missing": "what specific service/product is missing",
+      "reason": "why this gap exists specifically in ${location}"
+    }
+  ],
+  "opportunities": [
+    {
+      "title": "specific ${subcategory} business opportunity",
+      "why": "why this works in ${location}",
+      "target": "specific target customer demographics",
+      "difference": "unique competitive advantage",
+      "investment": "realistic ₹ amount range",
+      "roi": "realistic months timeframe"
+    }
+  ],
+  "recommendations": [
+    {
+      "title": "actionable recommendation",
+      "description": "detailed how-to specific to ${subcategory}"
+    }
+  ]
+}
+
+CRITICAL RULES:
+1. Be specific to ${subcategory} - don't give food suggestions for stationery business
+2. Base composition on real ${location} demographics
+3. Make inventory numbers realistic for a 2-3 km radius
+4. Gaps must be specific to ${subcategory} market in ${location}
+5. Opportunities must match the exact business type: ${subcategory}
+6. Investment amounts should be realistic for ${subcategory} in India
+7. Return ONLY valid JSON, no explanations, no markdown`;
+
+            try {
+                const response = await fetch("https://api.anthropic.com/v1/messages", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        model: "claude-sonnet-4-20250514",
+                        max_tokens: 3000,
+                        messages: [
+                            { role: "user", content: prompt }
+                        ],
+                    })
+                });
+
+                const data = await response.json();
+                const responseText = data.content.find(block => block.type === 'text')?.text || '';
+                
+                // Clean JSON response
+                let cleanedResponse = responseText.trim();
+                cleanedResponse = cleanedResponse.replace(/```json\n?/g, '').replace(/```\n?/g, '').replace(/^[\s\n]*/, '').replace(/[\s\n]*$/, '');
+                
+                dynamicAnalysisData = JSON.parse(cleanedResponse);
+                return dynamicAnalysisData;
+            } catch (error) {
+                console.error('AI Analysis error:', error);
+                // Fallback to template data
+                return null;
+            }
+        }
+        
+        // ==================== DISPLAY ANALYSIS RESULTS ====================
+        async function displayAnalysisResults() {
+            // Try to generate dynamic analysis first
+            if (!dynamicAnalysisData) {
+                await generateDynamicAnalysis();
+            }
+            
+            const category = selectedField;
+            const subcategory = selectedSubcategory || 'default';
+            
+            // Use dynamic data if available, otherwise fallback to static data
+            const data = dynamicAnalysisData || analysisData[category]?.[subcategory] || analysisData['Food & Beverage']['Restaurant'];
+            
+            // Composition
+            const compositionGrid = document.getElementById('compositionGrid');
+            if (data.composition) {
+                compositionGrid.innerHTML = Object.entries(data.composition).map(([key, value]) => `
+                    <div class="glass-effect rounded-xl p-6">
+                        <div class="text-text-dim text-sm mb-2">${key}</div>
+                        <div class="text-3xl font-bold text-neon-blue">${value}</div>
+                    </div>
+                `).join('');
+            }
+            
+            // Inventory
+            const inventoryContent = document.getElementById('inventoryContent');
+            if (data.inventory) {
+                inventoryContent.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="glass-effect rounded-xl p-6">
+                            <div class="text-sm text-text-dim mb-2">Existing Businesses</div>
+                            <div class="text-lg">${data.inventory.existing}</div>
+                        </div>
+                        <div class="glass-effect rounded-xl p-6">
+                            <div class="text-sm text-text-dim mb-2">Saturation Level</div>
+                            <div class="text-lg">${data.inventory.saturation || data.inventory.gap}</div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Gaps
+            const gapContent = document.getElementById('gapContent');
+            if (data.gaps) {
+                gapContent.innerHTML = data.gaps.map(gap => `
+                    <div class="bg-neon-purple/10 border-l-4 border-neon-purple rounded-xl p-6 mb-4">
+                        <div class="font-bold mb-2">📊 Market Gap</div>
+                        <div class="mb-2"><strong>Demand:</strong> ${gap.demand}</div>
+                        <div class="mb-2"><strong>Missing:</strong> ${gap.missing}</div>
+                        <div class="text-text-dim"><strong>Why:</strong> ${gap.reason}</div>
+                    </div>
+                `).join('');
+            }
+            
+            // Opportunities
+            const opportunityList = document.getElementById('opportunityList');
+            if (data.opportunities) {
+                opportunityList.innerHTML = data.opportunities.map(opp => `
+                    <li class="glass-effect rounded-2xl p-8 transition-all hover:border-neon-blue">
+                        <h4 class="text-2xl font-bold text-neon-blue mb-4">${opp.title}</h4>
+                        <div class="space-y-3 text-text-dim">
+                            <p><strong class="text-white">Why this works:</strong> ${opp.why}</p>
+                            <p><strong class="text-white">Target:</strong> ${opp.target}</p>
+                            <p><strong class="text-white">Your edge:</strong> ${opp.difference}</p>
+                            <div class="grid md:grid-cols-2 gap-4 mt-4">
+                                <div class="glass-effect rounded-xl p-4">
+                                    <div class="text-sm mb-1">Investment</div>
+                                    <div class="text-xl font-bold text-neon-purple">${opp.investment}</div>
+                                </div>
+                                <div class="glass-effect rounded-xl p-4">
+                                    <div class="text-sm mb-1">ROI Timeline</div>
+                                    <div class="text-xl font-bold text-neon-blue">${opp.roi}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                `).join('');
+            }
+            
+            // Recommendations
+            const recommendationContent = document.getElementById('recommendationContent');
+            if (data.recommendations) {
+                recommendationContent.innerHTML = data.recommendations.map(rec => `
+                    <div class="glass-effect rounded-xl p-6 mb-4">
+                        <h4 class="text-xl font-bold mb-3">✅ ${rec.title}</h4>
+                        <p class="text-text-dim">${rec.description}</p>
+                    </div>
+                `).join('');
+            }
+            
+            // Schemes
+            const schemesGrid = document.getElementById('relevantSchemesGrid');
+            const relevantSchemes = schemes[selectedField] || schemes['default'];
+            schemesGrid.innerHTML = relevantSchemes.map(scheme => `
+                <div class="glass-effect rounded-2xl p-8">
+                    <h4 class="text-2xl font-bold mb-2">${scheme.name}</h4>
+                    <div class="text-text-dim mb-4">${scheme.authority}</div>
+                    <div class="text-3xl font-bold text-neon-blue mb-4">${scheme.amount}</div>
+                    <p class="text-text-dim mb-4">${scheme.description}</p>
+                    <div class="mb-4">
+                        <div class="font-semibold mb-2">Eligibility:</div>
+                        <ul class="space-y-1">
+                            ${scheme.eligibility.map(e => `<li class="text-text-dim pl-4">→ ${e}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <a href="${scheme.link}" target="_blank" class="inline-block px-6 py-3 bg-gradient-to-r from-neon-blue to-neon-purple rounded-full font-bold hover:shadow-2xl transition-all">
+                        Learn More
+                    </a>
+                </div>
+            `).join('');
+        }
+        
+        // ==================== INITIALIZATION ====================
+        console.log('BizGap Enhanced Platform Loaded');
+    </script>
+    
+</body>
+</html>
